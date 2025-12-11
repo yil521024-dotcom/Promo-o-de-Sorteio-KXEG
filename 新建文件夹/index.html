@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>精致抽奖页面</title>
+<style>
+    body {
+        margin: 0;
+        font-family: 'Arial', sans-serif;
+        background: linear-gradient(to bottom, #ff9a9e, #fad0c4);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        overflow: hidden;
+    }
+    .container {
+        text-align: center;
+    }
+    .gift-box {
+        width: 150px;
+        height: 150px;
+        background: red;
+        border-radius: 20px;
+        position: relative;
+        cursor: pointer;
+        margin: 0 auto;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        transition: transform 0.3s;
+    }
+    .gift-box:hover {
+        transform: scale(1.1);
+    }
+    .gift-lid {
+        width: 150px;
+        height: 50px;
+        background: darkred;
+        border-top-left-radius: 20px;
+        border-top-right-radius: 20px;
+        position: absolute;
+        top: -50px;
+        left: 0;
+        transform-origin: top center;
+        transition: transform 0.5s;
+    }
+    .gift-box.open .gift-lid {
+        transform: rotateX(180deg);
+    }
+    .prize {
+        font-size: 24px;
+        margin-top: 20px;
+        color: #fff;
+        text-shadow: 1px 1px 5px #000;
+        display: none;
+    }
+    /* 烟花动画 */
+    .firework {
+        position: absolute;
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: yellow;
+        animation: firework 1s ease-out forwards;
+    }
+    @keyframes firework {
+        0% {transform: translate(0,0) scale(1);}
+        100% {transform: translate(var(--x), var(--y)) scale(0);}
+    }
+</style>
+</head>
+<body>
+<div class="container">
+    <div class="gift-box" id="giftBox">
+        <div class="gift-lid"></div>
+    </div>
+    <div class="prize" id="prizeText"></div>
+</div>
+
+<script>
+    const giftBox = document.getElementById('giftBox');
+    const prizeText = document.getElementById('prizeText');
+
+    // 检查是否抽过奖
+    if(localStorage.getItem('hasDrawn')) {
+        prizeText.style.display = 'block';
+        prizeText.textContent = localStorage.getItem('prize');
+    }
+
+    giftBox.addEventListener('click', () => {
+        if(localStorage.getItem('hasDrawn')) {
+            alert('你已经抽过奖啦！');
+            return;
+        }
+
+        // 打开礼盒
+        giftBox.classList.add('open');
+
+        // 模拟动画延迟
+        setTimeout(() => {
+            const prizes = ['三等奖', '四等奖'];
+            const prize = prizes[Math.floor(Math.random() * prizes.length)];
+            
+            prizeText.style.display = 'block';
+            prizeText.textContent = `恭喜你获得${prize}!`;
+            
+            // 保存结果，防止重复抽奖
+            localStorage.setItem('hasDrawn', 'true');
+            localStorage.setItem('prize', `恭喜你获得${prize}!`);
+
+            // 触发烟花
+            launchFireworks();
+        }, 500);
+    });
+
+    function launchFireworks() {
+        for(let i=0;i<30;i++) {
+            const firework = document.createElement('div');
+            firework.classList.add('firework');
+            const x = (Math.random() - 0.5) * 400 + 'px';
+            const y = (Math.random() - 0.5) * 400 + 'px';
+            firework.style.setProperty('--x', x);
+            firework.style.setProperty('--y', y);
+            document.body.appendChild(firework);
+            setTimeout(() => firework.remove(), 1000);
+        }
+    }
+</script>
+</body>
+</html>
